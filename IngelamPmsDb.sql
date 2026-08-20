@@ -67,12 +67,16 @@ CREATE TABLE Muestreos  /* Última entidad */
 
     CONSTRAINT FK_Muestreos_LotesInspeccion  /* Foranea al lote de inspección */
         FOREIGN KEY (LoteInspeccionId)
-        REFERENCES LotesInspeccion(Id),
-
-    CONSTRAINT UQ_Muestreos_LoteInspeccionId
-        UNIQUE (LoteInspeccionId)
+        REFERENCES LotesInspeccion(Id)
 );
 GO
+
+/* INICIO: CAMBIO EN REQUERIMIENTO DE MUESTREOS, MODIFICACIÓN DE TABLA */
+CREATE INDEX IX_Muestreos_LoteInspeccionId
+ON Muestreos (LoteInspeccionId);
+GO
+/* FIN: CAMBIO EN REQUERIMIENTO DE MUESTREOS, MODIFICACIÓN DE TABLA */
+
 
 /* INICIO: Consulta para obtener los datos de un recibo, su lote de inspección y el muestreo asociado */
 SELECT
@@ -101,15 +105,3 @@ LEFT JOIN Muestreos M
 
 WHERE R.Id = 1;
 /* FIN: Consulta para obtener los datos de un recibo, su lote de inspección y el muestreo asociado */
-
-/* INICIO: CAMBIO EN REQUERIMIENTO DE MUESTREOS, MODIFICACIÓN DE TABLA */
-/* Eliminamos el unique primero */
-ALTER TABLE Muestreos
-DROP CONSTRAINT UQ_Muestreos_LoteInspeccionId;
-GO
-
--- Luego creamos el indice, al ser varios muestreos
-CREATE INDEX IX_Muestreos_LoteInspeccionId
-ON Muestreos (LoteInspeccionId);
-GO
-/* FIN: CAMBIO EN REQUERIMIENTO DE MUESTREOS, MODIFICACIÓN DE TABLA */
