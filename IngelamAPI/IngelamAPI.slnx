@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="../IngelamAPI.Application/IngelamAPI.Application.csproj" />
+  <Project Path="../IngelamAPI.Domain/IngelamAPI.Domain.csproj" />
+  <Project Path="../IngelamAPI.Infrastructure/IngelamAPI.Infrastructure.csproj" />
+  <Project Path="IngelamAPI.csproj" />
+</Solution>
