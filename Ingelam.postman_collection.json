@@ -1,0 +1,181 @@
+{
+  "info": {
+    "_postman_id": "b94a2914-7033-4570-9dc6-864d7200ce61",
+    "name": "Ingelam",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "33879255"
+  },
+  "item": [
+    {
+      "name": "Create Recibo",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"proveedor\": \"Coca Cola\",\r\n    \"materiaPrima\": \"Suero\",\r\n    \"placaVehiculo\": \"WXY234\",\r\n    \"cantidad\": 1231212.12\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7137/api/recibos",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7137",
+          "path": [
+            "api",
+            "recibos"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get all Recibos",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7137/api/recibos",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7137",
+          "path": [
+            "api",
+            "recibos"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Specific Recibo",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7137/api/recibos/1",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7137",
+          "path": [
+            "api",
+            "recibos",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create Lote",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7137/api/recibos/1/lote-inspeccion",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7137",
+          "path": [
+            "api",
+            "recibos",
+            "1",
+            "lote-inspeccion"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create Muestreo",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"descripcion\": \"Muestreo tomado del material recibido.\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7137/api/lotes-inspeccion/1/muestreos",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7137",
+          "path": [
+            "api",
+            "lotes-inspeccion",
+            "1",
+            "muestreos"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
