@@ -6,20 +6,12 @@ namespace IngelamAPI.Controllers;
 
 [ApiController]
 [Route("api/recibos/{reciboId:int}/lote-inspeccion")]
-public class LotesInspeccionController : ControllerBase
+public class LotesInspeccionController(ILoteInspeccionService loteService) : ControllerBase
 {
-    private readonly ILoteInspeccionService _loteService;
-
-    public LotesInspeccionController(
-        ILoteInspeccionService loteService)
-    {
-        _loteService = loteService;
-    }
-
     [HttpPost]
     public async Task<ActionResult<LoteInspeccionCreadoDto>> Create(int reciboId, CancellationToken cancellationToken)
     {
-        var lote = await _loteService.CreateAsync(reciboId, cancellationToken);
+        var lote = await loteService.CreateAsync(reciboId, cancellationToken);
 
         return StatusCode(StatusCodes.Status201Created, lote);
     }

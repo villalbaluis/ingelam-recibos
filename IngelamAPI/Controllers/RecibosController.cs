@@ -6,14 +6,9 @@ namespace IngelamAPI.Controllers;
 
 [ApiController]
 [Route("api/recibos")]
-public class RecibosController : ControllerBase
+public class RecibosController(IReciboService reciboService) : ControllerBase
 {
-    private readonly IReciboService _reciboService;
-
-    public RecibosController(IReciboService reciboService)
-    {
-        _reciboService = reciboService;
-    }
+    private readonly IReciboService _reciboService = reciboService;
 
     [HttpPost]
     public async Task<ActionResult<ReciboDto>> Create([FromBody] CreateReciboDto request, CancellationToken cancellationToken)
@@ -24,9 +19,7 @@ public class RecibosController : ControllerBase
     }
 
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<ReciboDetalleDto>> GetById(
-    int id,
-    CancellationToken cancellationToken)
+    public async Task<ActionResult<ReciboDetalleDto>> GetById(int id, CancellationToken cancellationToken)
     {
         var recibo = await _reciboService.GetByIdAsync(id, cancellationToken);
 

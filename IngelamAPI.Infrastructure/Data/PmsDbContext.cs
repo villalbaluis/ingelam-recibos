@@ -4,13 +4,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace IngelamAPI.Infrastructure.Data;
 
-public class PmsDbContext : DbContext, IApplicationDbContext
+public class PmsDbContext(DbContextOptions<PmsDbContext> options) : DbContext(options), IApplicationDbContext
 {
-    public PmsDbContext(DbContextOptions<PmsDbContext> options)
-        : base(options)
-    {
-    }
-
     public DbSet<ReciboMateriaPrima> RecibosMateriaPrima => Set<ReciboMateriaPrima>();
 
     public DbSet<LoteInspeccion> LotesInspeccion => Set<LoteInspeccion>();
@@ -21,7 +16,6 @@ public class PmsDbContext : DbContext, IApplicationDbContext
     {
         base.OnModelCreating(modelBuilder);
 
-        modelBuilder.ApplyConfigurationsFromAssembly(
-            typeof(PmsDbContext).Assembly);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(PmsDbContext).Assembly);
     }
 }

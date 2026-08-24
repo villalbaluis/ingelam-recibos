@@ -13,18 +13,13 @@ public class LoteInspeccionConfiguration
 
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id)
-            .ValueGeneratedOnAdd();
+        builder.Property(x => x.Id).ValueGeneratedOnAdd();
 
-        builder.Property(x => x.Estado)
-            .HasConversion<int>()
-            .IsRequired();
+        builder.Property(x => x.Estado).HasConversion<int>().IsRequired();
 
-        builder.Property(x => x.FechaCreacion)
-            .IsRequired();
+        builder.Property(x => x.FechaCreacion).IsRequired();
 
-        builder.HasIndex(x => x.ReciboId)
-            .IsUnique();
+        builder.HasIndex(x => x.ReciboId).IsUnique();
 
         builder.HasMany(x => x.Muestreos)
             .WithOne(x => x.LoteInspeccion)

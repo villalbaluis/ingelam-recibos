@@ -6,14 +6,9 @@ namespace IngelamAPI.Controllers;
 
 [ApiController]
 [Route("api/lotes-inspeccion/{loteId:int}/muestreos")]
-public class MuestreosController : ControllerBase
+public class MuestreosController(IMuestreoService muestreoService) : ControllerBase
 {
-    private readonly IMuestreoService _muestreoService;
-
-    public MuestreosController(IMuestreoService muestreoService)
-    {
-        _muestreoService = muestreoService;
-    }
+    private readonly IMuestreoService _muestreoService = muestreoService;
 
     [HttpPost]
     public async Task<ActionResult<MuestreoCreadoDto>> Create(int loteId, [FromBody] CreateMuestreoDto request, CancellationToken cancellationToken)

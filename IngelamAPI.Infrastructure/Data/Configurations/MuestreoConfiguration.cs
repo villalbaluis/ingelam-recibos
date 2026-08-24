@@ -13,12 +13,9 @@ public class MuestreoConfiguration
 
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id)
-            .ValueGeneratedOnAdd();
+        builder.Property(x => x.Id).ValueGeneratedOnAdd();
 
-        builder.Property(x => x.Descripcion)
-            .HasMaxLength(1000)
-            .IsRequired();
+        builder.Property(x => x.Descripcion).HasMaxLength(1000).IsRequired();
 
         builder.HasIndex(x => x.LoteInspeccionId);
     }
