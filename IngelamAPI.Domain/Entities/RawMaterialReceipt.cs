@@ -1,4 +1,5 @@
 ﻿using IngelamAPI.Domain.Enums;
+using IngelamAPI.Domain.Exceptions;
 
 namespace IngelamAPI.Domain.Entities;
 
@@ -19,4 +20,25 @@ public class RawMaterialReceipt
     public ReceiptStatus Status { get; set; }
 
     public InspectionLot? InspectionLot { get; set; }
+
+    public void ApproveQuality()
+    {
+        EnsurePendingQuality();
+        Status = ReceiptStatus.ApprovedByQuality;
+    }
+
+    public void RejectQuality()
+    {
+        EnsurePendingQuality();
+        Status = ReceiptStatus.RejectedByQuality;
+    }
+
+    private void EnsurePendingQuality()
+    {
+        if (Status != ReceiptStatus.PendingQuality)
+        {
+            throw new DomainException("The receipt has already completed the quality process.");
+        }
+    }
 }
+

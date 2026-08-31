@@ -8,17 +8,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace IngelamAPI.Application.Services;
 
-public class ReceiptService : IReceiptService
+public class ReceiptService(IApplicationDbContext context) : IReceiptService
 {
-    private readonly IApplicationDbContext _context;
+    private readonly IApplicationDbContext _context = context;
 
-    public ReceiptService(IApplicationDbContext context)
-    {
-        _context = context;
-    }
-
-    public async Task<IEnumerable<ReceiptResponse>> GetAllAsync(
-    CancellationToken cancellationToken = default)
+    public async Task<IEnumerable<ReceiptResponse>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         return await _context.Receipts
             .AsNoTracking()
@@ -36,23 +30,23 @@ public class ReceiptService : IReceiptService
 
     public async Task<ReceiptDetailResponse?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
-        var recibo = await _context.Receipts
+        var receipt = await _context.Receipts
             .AsNoTracking()
             .Include(x => x.InspectionLot)
             .ThenInclude(x => x.Samplings)
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
-        if (recibo is null) return null;
+        if (receipt is null) return null;
 
-        InspectionLotDetailResponse? loteDto = null;
+        InspectionLotDetailResponse? loteResponse = null;
 
-        if (recibo.InspectionLot is not null)
+        if (receipt.InspectionLot is not null)
         {
-            loteDto = new InspectionLotDetailResponse(
-                recibo.InspectionLot.Id,
-                recibo.InspectionLot.Status.ToString(),
-                recibo.InspectionLot.CreatedAt,
-                recibo.InspectionLot.Samplings
+            loteResponse = new InspectionLotDetailResponse(
+                receipt.InspectionLot.Id,
+                receipt.InspectionLot.Status.ToString(),
+                receipt.InspectionLot.CreatedAt,
+                receipt.InspectionLot.Samplings
                     .Select(x => new SamplingDetailResponse(
                         x.Id,
                         x.Description))
@@ -60,19 +54,19 @@ public class ReceiptService : IReceiptService
         }
 
         return new ReceiptDetailResponse(
-            recibo.Id,
-            recibo.Supplier,
-            recibo.RawMaterial,
-            recibo.VehiclePlate,
-            recibo.Quantity,
-            recibo.ReceivedAt,
-            recibo.Status.ToString(),
-            loteDto);
+            receipt.Id,
+            receipt.Supplier,
+            receipt.RawMaterial,
+            receipt.VehiclePlate,
+            receipt.Quantity,
+            receipt.ReceivedAt,
+            receipt.Status.ToString(),
+            loteResponse);
     }
 
     public async Task<ReceiptResponse> CreateAsync(CreateReceiptRequest request, CancellationToken cancellationToken = default)
     {
-        var recibo = new RawMaterialReceipt
+        var receipt = new RawMaterialReceipt
         {
             Supplier = request.Supplier.Trim(),
             RawMaterial = request.RawMaterial.Trim(),
@@ -82,17 +76,17 @@ public class ReceiptService : IReceiptService
             Status = ReceiptStatus.PendingQuality
         };
 
-        _context.Receipts.Add(recibo);
+        _context.Receipts.Add(receipt);
 
         await _context.SaveChangesAsync(cancellationToken);
 
         return new ReceiptResponse(
-            recibo.Id,
-            recibo.Supplier,
-            recibo.RawMaterial,
-            recibo.VehiclePlate,
-            recibo.Quantity,
-            recibo.ReceivedAt,
-            recibo.Status.ToString());
+            receipt.Id,
+            receipt.Supplier,
+            receipt.RawMaterial,
+            receipt.VehiclePlate,
+            receipt.Quantity,
+            receipt.ReceivedAt,
+            receipt.Status.ToString());
     }
 }

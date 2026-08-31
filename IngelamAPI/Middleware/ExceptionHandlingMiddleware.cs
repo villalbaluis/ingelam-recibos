@@ -1,4 +1,5 @@
 ﻿using IngelamAPI.Application.Common.Exceptions;
+using IngelamAPI.Domain.Exceptions;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IngelamAPI.Middleware;
@@ -21,6 +22,10 @@ public class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Exception
         catch (ConflictException ex)
         {
             await WriteProblemDetails(context, StatusCodes.Status409Conflict, "Conflict", ex.Message);
+        }
+        catch (DomainException ex)
+        {
+            await WriteProblemDetails(context, StatusCodes.Status409Conflict, "Business rule conflict", ex.Message);
         }
         catch (Exception ex)
         {

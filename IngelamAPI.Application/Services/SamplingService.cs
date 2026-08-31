@@ -9,36 +9,31 @@ using Microsoft.EntityFrameworkCore;
 
 namespace IngelamAPI.Application.Services;
 
-public class SamplingService : ISamplingService
+public class SamplingService(IApplicationDbContext context) : ISamplingService
 {
-    private readonly IApplicationDbContext _context;
+    private readonly IApplicationDbContext _context = context;
 
-    public SamplingService(IApplicationDbContext context)
+    public async Task<SamplingResponse> CreateAsync(int inspectionLotId, CreateSamplingRequest request, CancellationToken cancellationToken = default)
     {
-        _context = context;
-    }
+        var lot = await _context.InspectionLots.FirstOrDefaultAsync(x => x.Id == inspectionLotId, cancellationToken);
 
-    public async Task<SamplingResponse> CreateAsync(int loteInspeccionId, CreateSamplingRequest request, CancellationToken cancellationToken = default)
-    {
-        var lote = await _context.InspectionLots.FirstOrDefaultAsync(x => x.Id == loteInspeccionId, cancellationToken);
+        if (lot is null) throw new NotFoundException($"Inspection lot with ID {inspectionLotId} was not found.");
 
-        if (lote is null) throw new NotFoundException($"Inspection lot with ID {loteInspeccionId} was not found.");
+        if (lot.Status != InspectionLotStatus.Pending) throw new ConflictException("Sampling results cannot be recorded for a batch that has already been approved or rejected.");
 
-        if (lote.Status != InspectionLotStatus.Pending) throw new ConflictException("Sampling results cannot be recorded for a batch that has already been approved or rejected.");
-
-        var muestreo = new Sampling
+        var sampling = new Sampling
         {
-            InspectionLotId = loteInspeccionId,
+            InspectionLotId = inspectionLotId,
             Description = request.Description.Trim()
         };
 
-        _context.Samplings.Add(muestreo);
+        _context.Samplings.Add(sampling);
 
         await _context.SaveChangesAsync(cancellationToken);
 
         return new SamplingResponse(
-            muestreo.Id,
-            muestreo.InspectionLotId,
-            muestreo.Description);
+            sampling.Id,
+            sampling.InspectionLotId,
+            sampling.Description);
     }
 }

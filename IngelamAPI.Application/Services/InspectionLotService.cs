@@ -12,17 +12,17 @@ public class InspectionLotService(IApplicationDbContext context) : IInspectionLo
 {
     private readonly IApplicationDbContext _context = context;
 
-    public async Task<InspectionLotResponse> CreateAsync(int reciboId, CancellationToken cancellationToken = default)
+    public async Task<InspectionLotResponse> CreateAsync(int receiptId, CancellationToken cancellationToken = default)
     {
-        var recibo = await _context.Receipts.AsNoTracking().FirstOrDefaultAsync(x => x.Id == reciboId, cancellationToken);
-        if (recibo is null) throw new NotFoundException($"Receipt with ID: {reciboId} not found.");
+        var receipt = await _context.Receipts.AsNoTracking().FirstOrDefaultAsync(x => x.Id == receiptId, cancellationToken);
+        if (receipt is null) throw new NotFoundException($"Receipt with ID: {receiptId} not found.");
 
-        var loteExiste = await _context.InspectionLots.AsNoTracking().AnyAsync(x => x.ReceiptId == reciboId, cancellationToken);
-        if (loteExiste) throw new ConflictException("The receipt already has an associated inspection lot.");
+        var lotExists = await _context.InspectionLots.AsNoTracking().AnyAsync(x => x.ReceiptId == receiptId, cancellationToken);
+        if (lotExists) throw new ConflictException("The receipt already has an associated inspection lot.");
 
         var lote = new InspectionLot
         {
-            ReceiptId = reciboId,
+            ReceiptId = receiptId,
             Status = InspectionLotStatus.Pending,
             CreatedAt = DateTime.Now
         };
@@ -35,51 +35,43 @@ public class InspectionLotService(IApplicationDbContext context) : IInspectionLo
             lote.Id,
             lote.ReceiptId,
             lote.Status.ToString(),
-            recibo.Status.ToString(),
+            receipt.Status.ToString(),
             lote.CreatedAt);
     }
 
-    public async Task<InspectionLotResponse> ApproveAsync(int loteId, CancellationToken cancellationToken = default)
+    public async Task<InspectionLotResponse> ApproveAsync(int lotId, CancellationToken cancellationToken = default)
     {
-        var lote = await _context.InspectionLots.Include(x => x.Receipt).FirstOrDefaultAsync(x => x.Id == loteId, cancellationToken);
+        var lot = await _context.InspectionLots.Include(x => x.Receipt).FirstOrDefaultAsync(x => x.Id == lotId, cancellationToken);
 
-        if (lote is null) throw new NotFoundException($"Inspection lot with ID: {loteId} not found.");
+        if (lot is null) throw new NotFoundException($"Inspection lot with ID: {lotId} not found.");
 
-        if (lote.Status != InspectionLotStatus.Pending) throw new ConflictException("The inspection lot has already been processed and cannot be updated.");
-
-        lote.Status = InspectionLotStatus.Approved;
-
-        lote.Receipt.Status = ReceiptStatus.ApprovedByQuality;
+        lot.Approve();
 
         await _context.SaveChangesAsync(cancellationToken);
 
         return new InspectionLotResponse(
-            lote.Id,
-            lote.ReceiptId,
-            lote.Status.ToString(),
-            lote.Receipt.Status.ToString(),
-            lote.CreatedAt);
+            lot.Id,
+            lot.ReceiptId,
+            lot.Status.ToString(),
+            lot.Receipt.Status.ToString(),
+            lot.CreatedAt);
     }
 
-    public async Task<InspectionLotResponse> RejectAsync(int loteId, CancellationToken cancellationToken = default)
+    public async Task<InspectionLotResponse> RejectAsync(int lotId, CancellationToken cancellationToken = default)
     {
-        var lote = await _context.InspectionLots.Include(x => x.Receipt).FirstOrDefaultAsync(x => x.Id == loteId, cancellationToken);
+        var lot = await _context.InspectionLots.Include(x => x.Receipt).FirstOrDefaultAsync(x => x.Id == lotId, cancellationToken);
 
-        if (lote is null) throw new NotFoundException($"Inspection lot with ID: {loteId} not found.");
+        if (lot is null) throw new NotFoundException($"Inspection lot with ID: {lotId} not found.");
 
-        if (lote.Status != InspectionLotStatus.Pending) throw new ConflictException("The inspection lot has already been processed and cannot be updated.");
-
-        lote.Status = InspectionLotStatus.Rejected;
-
-        lote.Receipt.Status = ReceiptStatus.RejectedByQuality;
+        lot.Reject();
 
         await _context.SaveChangesAsync(cancellationToken);
 
         return new InspectionLotResponse(
-            lote.Id,
-            lote.ReceiptId,
-            lote.Status.ToString(),
-            lote.Receipt.Status.ToString(),
-            lote.CreatedAt);
+            lot.Id,
+            lot.ReceiptId,
+            lot.Status.ToString(),
+            lot.Receipt.Status.ToString(),
+            lot.CreatedAt);
     }
 }
