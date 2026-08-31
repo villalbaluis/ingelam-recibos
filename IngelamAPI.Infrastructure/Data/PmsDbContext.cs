@@ -6,16 +6,15 @@ namespace IngelamAPI.Infrastructure.Data;
 
 public class PmsDbContext(DbContextOptions<PmsDbContext> options) : DbContext(options), IApplicationDbContext
 {
-    public DbSet<ReciboMateriaPrima> RecibosMateriaPrima => Set<ReciboMateriaPrima>();
+    public DbSet<RawMaterialReceipt> Receipts => Set<RawMaterialReceipt>();
 
-    public DbSet<LoteInspeccion> LotesInspeccion => Set<LoteInspeccion>();
+    public DbSet<InspectionLot> InspectionLots => Set<InspectionLot>();
 
-    public DbSet<Muestreo> Muestreos => Set<Muestreo>();
+    public DbSet<Sampling> Samplings => Set<Sampling>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
-
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(PmsDbContext).Assembly);
     }
 }

@@ -5,11 +5,11 @@ namespace IngelamAPI.Application.Common.Interfaces;
 
 public interface IApplicationDbContext
 {
-    DbSet<ReciboMateriaPrima> RecibosMateriaPrima { get; }
+    DbSet<RawMaterialReceipt> Receipts { get; }
 
-    DbSet<LoteInspeccion> LotesInspeccion { get; }
+    DbSet<InspectionLot> InspectionLots { get; }
 
-    DbSet<Muestreo> Muestreos { get; }
+    DbSet<Sampling> Samplings { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

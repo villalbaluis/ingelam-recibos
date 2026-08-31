@@ -10,14 +10,13 @@ builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
-// DI de la capa de Application que contiene servicios de negocio
+// Custom register for Application and Infrastructure layers
 builder.Services.AddApplication();
-// DI de base de Infrastructure que contiene contexto de BD
 builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
-// Registro de Middleware para manejo de excepciones
+// Middleware for handling exceptions globally
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 // Configure the HTTP request pipeline.
