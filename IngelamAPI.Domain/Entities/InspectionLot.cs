@@ -31,6 +31,12 @@ public class InspectionLot
         Receipt.RejectQuality();
     }
 
+    public void AddSampling(Sampling sampling)
+    {
+        EnsurePending();
+        Samplings.Add(sampling);
+    }
+
     private void EnsurePending()
     {
         if (Status != InspectionLotStatus.Pending)

@@ -4,7 +4,6 @@ using IngelamAPI.Application.DTOs.Samplings.Requests;
 using IngelamAPI.Application.DTOs.Samplings.Responses;
 using IngelamAPI.Application.Interfaces;
 using IngelamAPI.Domain.Entities;
-using IngelamAPI.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace IngelamAPI.Application.Services;
@@ -19,15 +18,13 @@ public class SamplingService(IApplicationDbContext context) : ISamplingService
 
         if (lot is null) throw new NotFoundException($"Inspection lot with ID {inspectionLotId} was not found.");
 
-        if (lot.Status != InspectionLotStatus.Pending) throw new ConflictException("Sampling results cannot be recorded for a batch that has already been approved or rejected.");
-
         var sampling = new Sampling
         {
             InspectionLotId = inspectionLotId,
             Description = request.Description.Trim()
         };
 
-        _context.Samplings.Add(sampling);
+        lot.AddSampling(sampling);
 
         await _context.SaveChangesAsync(cancellationToken);
 
