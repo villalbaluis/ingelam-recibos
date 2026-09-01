@@ -1,18 +1,13 @@
 ﻿using IngelamAPI.Application.Common.Exceptions;
+using IngelamAPI.Domain.Exceptions;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IngelamAPI.Middleware;
 
-public class ExceptionHandlingMiddleware
+public class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<ExceptionHandlingMiddleware> logger)
 {
-    private readonly RequestDelegate _next;
-    private readonly ILogger<ExceptionHandlingMiddleware> _logger;
-
-    public ExceptionHandlingMiddleware(RequestDelegate next, ILogger<ExceptionHandlingMiddleware> logger)
-    {
-        _next = next;
-        _logger = logger;
-    }
+    private readonly RequestDelegate _next = next;
+    private readonly ILogger<ExceptionHandlingMiddleware> _logger = logger;
 
     public async Task InvokeAsync(HttpContext context)
     {
@@ -22,24 +17,24 @@ public class ExceptionHandlingMiddleware
         }
         catch (NotFoundException ex)
         {
-            await WriteProblemDetails(context, StatusCodes.Status404NotFound, "Recurso no encontrado", ex.Message);
+            await WriteProblemDetails(context, StatusCodes.Status404NotFound, "Resource not found", ex.Message);
         }
         catch (ConflictException ex)
         {
-            await WriteProblemDetails(context, StatusCodes.Status409Conflict, "Conflicto", ex.Message);
+            await WriteProblemDetails(context, StatusCodes.Status409Conflict, "Conflict", ex.Message);
+        }
+        catch (DomainException ex)
+        {
+            await WriteProblemDetails(context, StatusCodes.Status409Conflict, "Business rule conflict", ex.Message);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Ocurrió un error no controlado.");
-
-            await WriteProblemDetails(context, StatusCodes.Status500InternalServerError, "Error interno del servidor", "Ocurrió un error inesperado.");
+            _logger.LogError(ex, "An unhandled error occurred.");
+            await WriteProblemDetails(context, StatusCodes.Status500InternalServerError, "Internal Server Error", "An unexpected error occurred.");
         }
     }
 
-    private static async Task WriteProblemDetails(HttpContext context,
-                                                int statusCode,
-                                                string title,
-                                                string detail)
+    private static async Task WriteProblemDetails(HttpContext context, int statusCode, string title, string detail)
     {
         context.Response.StatusCode = statusCode;
         context.Response.ContentType = "application/problem+json";
